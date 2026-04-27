@@ -1,19 +1,213 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
-<meta charset="utf-8" />
-<title>Quick Preview 快速预览选中代码或剪贴板中的源代码</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>快速预览源代码</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 380px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: #f8f9fa;
+      padding: 16px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #212529;
+    }
+
+    .header p {
+      font-size: 12px;
+      color: #6c757d;
+    }
+
+    .input-section {
+      margin-bottom: 12px;
+    }
+
+    .input-section label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #495057;
+      margin-bottom: 6px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 10px;
+      border: 1px solid #dee2e6;
+      border-radius: 6px;
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      resize: vertical;
+      background-color: #ffffff;
+      color: #212529;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #0078d4;
+      box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.15);
+    }
+
+    textarea::placeholder {
+      color: #adb5bd;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background-color: #0078d4;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: #106ebe;
+    }
+
+    .btn-secondary {
+      background-color: #e9ecef;
+      color: #495057;
+    }
+
+    .btn-secondary:hover {
+      background-color: #dee2e6;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .divider {
+      height: 1px;
+      background-color: #dee2e6;
+      margin: 12px 0;
+    }
+
+    .tips {
+      font-size: 12px;
+      color: #6c757d;
+      line-height: 1.5;
+    }
+
+    .tips p {
+      margin-bottom: 4px;
+    }
+
+    .notification {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.2s;
+      z-index: 1000;
+    }
+
+    .notification.show {
+      opacity: 1;
+    }
+
+    .notification.success {
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .notification.error {
+      background-color: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+  </style>
 </head>
 <body>
+  <div class="header">
+    <div>
+      <h1>快速预览源代码</h1>
+      <p>预览 HTML、CSS、JavaScript、JSON、XML 等代码</p>
+    </div>
+  </div>
+
+  <div class="input-section">
+    <label for="code-input">输入代码或从剪贴板粘贴</label>
+    <textarea 
+      id="code-input" 
+      placeholder="在此粘贴或输入代码...&#10;&#10;提示：也可以在网页中选中代码后，&#10;右键点击「快速预览选中代码」"
+    ></textarea>
+  </div>
+
+  <div class="button-group">
+    <button class="btn btn-primary" id="btn-preview">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+      预览代码
+    </button>
+    <button class="btn btn-secondary" id="btn-paste">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+        <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+      </svg>
+      从剪贴板粘贴
+    </button>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="tips">
+    <p><strong>使用方法：</strong></p>
+    <p>• 在网页中选中代码 → 右键 → 「快速预览选中代码」</p>
+    <p>• 或者在网页空白处右键 → 「从剪贴板预览代码」</p>
+    <p>• 也可以在此输入代码后点击「预览代码」</p>
+  </div>
+
+  <div class="notification" id="notification"></div>
+
+  <script src="popup.js"></script>
 </body>
-<script id="qp_extra_js">
-~function(win){
-	var doc = win.document;
-	var QuickPreview = opener ? opener['QuickPreview'] : null;
-	if(QuickPreview){
-		document.write(QuickPreview["source_code"]);
-		document.body.removeChild(document.getElementById('qp_extra_js'));
-	}
-}(window);
-</script>
 </html>

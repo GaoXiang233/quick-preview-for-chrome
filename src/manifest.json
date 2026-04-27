@@ -1,13 +1,42 @@
 {
+  "manifest_version": 3,
   "name": "快速预览源代码",
-  "description": "快速预览选中代码或剪贴板中的源代码",
+  "version": "2.0",
+  "description": "快速预览选中代码或剪贴板中的源代码，支持多种代码格式识别、语法高亮、格式化等功能",
   "icons": {
+    "16": "images/16x16.png",
+    "32": "images/32x32.png",
+    "48": "images/48x48.png",
+    "128": "images/48x48.png"
+  },
+  "permissions": [
+    "contextMenus",
+    "clipboardRead",
+    "storage",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
       "16": "images/16x16.png",
       "32": "images/32x32.png",
       "48": "images/48x48.png"
-   },
-  "version": "1.0",
-  "permissions": ["contextMenus","clipboardRead"],
-  "background_page": "background.html"/*,
-  "content_security_policy": "default-src 'self'"*/
+    },
+    "default_title": "快速预览源代码"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_end"
+    }
+  ]
 }
