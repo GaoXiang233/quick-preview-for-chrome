@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>快速预览源代码</title>
+  
+  <!-- Prism.js 语法高亮 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css" rel="stylesheet" id="prism-theme-light">
+  <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" id="prism-theme-dark" disabled>
+  <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-okaidia.min.css" rel="stylesheet" id="prism-theme-eyecare" disabled>
+  
+  <!-- 自定义样式 -->
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    
+    /* 主题变量 */
+    :root {
+      --bg-color: #ffffff;
+      --text-color: #333333;
+      --border-color: #e0e0e0;
+      --header-bg: #f5f5f5;
+      --button-bg: #4a90d9;
+      --button-hover: #357abd;
+      --button-text: #ffffff;
+      --preview-bg: #ffffff;
+      --editor-bg: #fafafa;
+      --line-number-bg: #f0f0f0;
+      --line-number-color: #999999;
+    }
+    
+    body.theme-dark {
+      --bg-color: #1e1e1e;
+      --text-color: #d4d4d4;
+      --border-color: #3c3c3c;
+      --header-bg: #252526;
+      --button-bg: #0e639c;
+      --button-hover: #1177bb;
+      --button-text: #ffffff;
+      --preview-bg: #1e1e1e;
+      --editor-bg: #1e1e1e;
+      --line-number-bg: #2d2d2d;
+      --line-number-color: #858585;
+    }
+    
+    body.theme-eye-care {
+      --bg-color: #f5f5dc;
+      --text-color: #333333;
+      --border-color: #d4d4aa;
+      --header-bg: #e8e8c8;
+      --button-bg: #6b8e23;
+      --button-hover: #556b2f;
+      --button-text: #ffffff;
+      --preview-bg: #f5f5dc;
+      --editor-bg: #fafaf0;
+      --line-number-bg: #e8e8c8;
+      --line-number-color: #8b8b6a;
+    }
+    
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+    }
+    
+    /* 顶部工具栏 */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      background-color: var(--header-bg);
+      border-bottom: 1px solid var(--border-color);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .toolbar-divider {
+      width: 1px;
+      height: 24px;
+      background-color: var(--border-color);
+      margin: 0 8px;
+    }
+    
+    select, button {
+      padding: 6px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    
+    select:hover, button:hover {
+      border-color: var(--button-bg);
+    }
+    
+    button.primary {
+      background-color: var(--button-bg);
+      color: var(--button-text);
+      border-color: var(--button-bg);
+    }
+    
+    button.primary:hover {
+      background-color: var(--button-hover);
+    }
+    
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    /* 搜索框 */
+    .search-container {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .search-container input {
+      padding: 6px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-size: 13px;
+      min-width: 150px;
+    }
+    
+    .search-container input:focus {
+      outline: none;
+      border-color: var(--button-bg);
+    }
+    
+    /* 主要内容区 */
+    .main-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+    
+    .editor-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      border-right: 1px solid var(--border-color);
+    }
+    
+    .preview-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background-color: var(--preview-bg);
+    }
+    
+    .panel-header {
+      padding: 8px 12px;
+      background-color: var(--header-bg);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .panel-content {
+      flex: 1;
+      overflow: hidden;
+    }
+    
+    /* 编辑器容器 */
+    .editor-wrapper {
+      display: flex;
+      height: 100%;
+      background-color: var(--editor-bg);
+      overflow: hidden;
+    }
+    
+    /* 行号 */
+    .line-numbers {
+      flex-shrink: 0;
+      padding: 10px 8px;
+      background-color: var(--line-number-bg);
+      color: var(--line-number-color);
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      text-align: right;
+      user-select: none;
+      overflow-y: auto;
+      border-right: 1px solid var(--border-color);
+    }
+    
+    .line-numbers::-webkit-scrollbar {
+      width: 0;
+    }
+    
+    /* 代码编辑器 textarea */
+    .code-editor {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      outline: none;
+      resize: none;
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      background-color: transparent;
+      color: var(--text-color);
+      white-space: pre;
+      tab-size: 2;
+      overflow-y: auto;
+      overflow-x: auto;
+    }
+    
+    /* 预览 iframe */
+    #preview-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background-color: var(--preview-bg);
+    }
+    
+    /* 分栏拖动器 */
+    .resizer {
+      width: 4px;
+      background-color: var(--border-color);
+      cursor: col-resize;
+      transition: background-color 0.2s;
+      flex-shrink: 0;
+    }
+    
+    .resizer:hover, .resizer.active {
+      background-color: var(--button-bg);
+    }
+    
+    /* 剪贴板提示 */
+    .clipboard-notice {
+      display: none;
+      padding: 12px;
+      background-color: #fff3cd;
+      border: 1px solid #ffeaa7;
+      border-radius: 4px;
+      margin: 12px;
+      font-size: 13px;
+      color: #856404;
+    }
+    
+    .clipboard-notice.visible {
+      display: block;
+    }
+    
+    /* 状态信息 */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      padding: 6px 12px;
+      background-color: var(--header-bg);
+      border-top: 1px solid var(--border-color);
+      font-size: 12px;
+      gap: 16px;
+    }
+    
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    /* 搜索高亮 */
+    .search-highlight {
+      background-color: #ffeb3b;
+      padding: 1px 2px;
+      border-radius: 2px;
+    }
+    
+    .search-highlight.current {
+      background-color: #ff9800;
+    }
+    
+    /* Prism 主题适配 */
+    body.theme-dark pre[class*="language-"],
+    body.theme-dark code[class*="language-"] {
+      background: #1e1e1e;
+    }
+    
+    body.theme-eye-care pre[class*="language-"],
+    body.theme-eye-care code[class*="language-"] {
+      background: #f5f5dc;
+    }
+    
+    /* 滚动条样式 */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: var(--header-bg);
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 5px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--button-bg);
+    }
+    
+    /* 响应式布局 */
+    @media (max-width: 800px) {
+      .main-container {
+        flex-direction: column;
+      }
+      
+      .editor-panel {
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+      }
+      
+      .resizer {
+        width: 100%;
+        height: 4px;
+        cursor: row-resize;
+      }
+    }
+  </style>
+</head>
+<body class="theme-light">
+  <!-- 顶部工具栏 -->
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <label for="language-select" style="font-size: 13px; margin-right: 4px;">语言:</label>
+      <select id="language-select">
+        <option value="auto">自动检测</option>
+        <option value="html">HTML</option>
+        <option value="css">CSS</option>
+        <option value="javascript">JavaScript</option>
+        <option value="json">JSON</option>
+        <option value="xml">XML</option>
+        <option value="text">纯文本</option>
+      </select>
+    </div>
+    
+    <div class="toolbar-divider"></div>
+    
+    <div class="toolbar-group">
+      <label for="theme-select" style="font-size: 13px; margin-right: 4px;">主题:</label>
+      <select id="theme-select">
+        <option value="light">浅色主题</option>
+        <option value="dark">深色主题</option>
+        <option value="eye-care">护眼主题</option>
+      </select>
+    </div>
+    
+    <div class="toolbar-divider"></div>
+    
+    <div class="toolbar-group">
+      <button id="format-btn" class="primary">格式化代码</button>
+      <button id="copy-btn">复制代码</button>
+      <button id="clear-btn">清空</button>
+    </div>
+    
+    <div class="toolbar-divider"></div>
+    
+    <div class="search-container">
+      <input type="text" id="search-input" placeholder="搜索... (Enter 查找下一个)">
+      <button id="search-prev-btn" title="上一个">↑</button>
+      <button id="search-next-btn" title="下一个">↓</button>
+    </div>
+  </div>
+  
+  <!-- 剪贴板提示 -->
+  <div id="clipboard-notice" class="clipboard-notice">
+    未检测到选中文本。请在下方编辑器中粘贴代码，或点击编辑器区域后按 Ctrl+V 粘贴。
+  </div>
+  
+  <!-- 主要内容区 -->
+  <div class="main-container">
+    <!-- 编辑器面板 -->
+    <div class="editor-panel">
+      <div class="panel-header">
+        <span>代码编辑器</span>
+        <span id="editor-mode" style="font-size: 12px; opacity: 0.7;">JavaScript</span>
+      </div>
+      <div class="panel-content">
+        <div class="editor-wrapper">
+          <div class="line-numbers" id="line-numbers">1</div>
+          <textarea class="code-editor" id="code-editor" placeholder="在此输入或粘贴代码...&#10;&#10;支持 HTML、CSS、JavaScript、JSON、XML"></textarea>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 分栏拖动器 -->
+    <div class="resizer" id="resizer"></div>
+    
+    <!-- 预览面板 -->
+    <div class="preview-panel">
+      <div class="panel-header">
+        <span>实时预览</span>
+        <button id="refresh-preview-btn" style="padding: 2px 8px; font-size: 12px;">刷新</button>
+      </div>
+      <div class="panel-content">
+        <iframe id="preview-iframe" sandbox="allow-scripts allow-same-origin"></iframe>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 状态栏 -->
+  <div class="status-bar">
+    <div class="status-item">
+      <span>行:</span>
+      <span id="line-number">1</span>
+      <span>列:</span>
+      <span id="col-number">1</span>
+    </div>
+    <div class="status-item">
+      <span>行数:</span>
+      <span id="line-count">0</span>
+    </div>
+    <div class="status-item">
+      <span>字符数:</span>
+      <span id="char-count">0</span>
+    </div>
+    <div id="format-status" class="status-item" style="margin-left: auto;">
+    </div>
+  </div>
+  
+  <!-- Prism.js 语法高亮 -->
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-markup.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-css.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-javascript.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-json.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-markup-templating.min.js"></script>
+  
+  <!-- 主应用脚本 -->
+  <script src="preview.js"></script>
+</body>
+</html>

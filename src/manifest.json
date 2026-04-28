@@ -1,13 +1,25 @@
 {
+  "manifest_version": 3,
   "name": "快速预览源代码",
-  "description": "快速预览选中代码或剪贴板中的源代码",
+  "description": "快速预览选中代码或剪贴板中的源代码，支持语法高亮、代码格式化、实时渲染",
   "icons": {
+    "16": "images/16x16.png",
+    "32": "images/32x32.png",
+    "48": "images/48x48.png"
+  },
+  "version": "2.0",
+  "permissions": ["contextMenus", "clipboardRead", "storage"],
+  "action": {
+    "default_icon": {
       "16": "images/16x16.png",
-      "32": "images/32x32.png",
-      "48": "images/48x48.png"
-   },
-  "version": "1.0",
-  "permissions": ["contextMenus","clipboardRead"],
-  "background_page": "background.html"/*,
-  "content_security_policy": "default-src 'self'"*/
+      "32": "images/32x32.png"
+    },
+    "default_title": "快速预览源代码"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; object-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self'"
+  }
 }
