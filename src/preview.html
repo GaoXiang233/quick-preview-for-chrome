@@ -5,12 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>快速预览源代码</title>
   
-  <!-- Prism.js 语法高亮 CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css" rel="stylesheet" id="prism-theme-light">
-  <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" id="prism-theme-dark" disabled>
-  <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-okaidia.min.css" rel="stylesheet" id="prism-theme-eyecare" disabled>
-  
-  <!-- 自定义样式 -->
   <style>
     * {
       margin: 0;
@@ -26,7 +20,6 @@
       overflow: hidden;
     }
     
-    /* 主题变量 */
     :root {
       --bg-color: #ffffff;
       --text-color: #333333;
@@ -74,7 +67,6 @@
       color: var(--text-color);
     }
     
-    /* 顶部工具栏 */
     .toolbar {
       display: flex;
       align-items: center;
@@ -128,7 +120,6 @@
       cursor: not-allowed;
     }
     
-    /* 搜索框 */
     .search-container {
       display: flex;
       align-items: center;
@@ -150,7 +141,6 @@
       border-color: var(--button-bg);
     }
     
-    /* 主要内容区 */
     .main-container {
       display: flex;
       flex: 1;
@@ -189,7 +179,6 @@
       overflow: hidden;
     }
     
-    /* 编辑器容器 */
     .editor-wrapper {
       display: flex;
       height: 100%;
@@ -197,7 +186,6 @@
       overflow: hidden;
     }
     
-    /* 行号 */
     .line-numbers {
       flex-shrink: 0;
       padding: 10px 8px;
@@ -216,7 +204,6 @@
       width: 0;
     }
     
-    /* 代码编辑器 textarea */
     .code-editor {
       flex: 1;
       padding: 10px;
@@ -234,7 +221,6 @@
       overflow-x: auto;
     }
     
-    /* 预览 iframe */
     #preview-iframe {
       width: 100%;
       height: 100%;
@@ -242,7 +228,6 @@
       background-color: var(--preview-bg);
     }
     
-    /* 分栏拖动器 */
     .resizer {
       width: 4px;
       background-color: var(--border-color);
@@ -255,7 +240,6 @@
       background-color: var(--button-bg);
     }
     
-    /* 剪贴板提示 */
     .clipboard-notice {
       display: none;
       padding: 12px;
@@ -271,7 +255,6 @@
       display: block;
     }
     
-    /* 状态信息 */
     .status-bar {
       display: flex;
       align-items: center;
@@ -288,29 +271,6 @@
       gap: 4px;
     }
     
-    /* 搜索高亮 */
-    .search-highlight {
-      background-color: #ffeb3b;
-      padding: 1px 2px;
-      border-radius: 2px;
-    }
-    
-    .search-highlight.current {
-      background-color: #ff9800;
-    }
-    
-    /* Prism 主题适配 */
-    body.theme-dark pre[class*="language-"],
-    body.theme-dark code[class*="language-"] {
-      background: #1e1e1e;
-    }
-    
-    body.theme-eye-care pre[class*="language-"],
-    body.theme-eye-care code[class*="language-"] {
-      background: #f5f5dc;
-    }
-    
-    /* 滚动条样式 */
     ::-webkit-scrollbar {
       width: 10px;
       height: 10px;
@@ -329,7 +289,6 @@
       background: var(--button-bg);
     }
     
-    /* 响应式布局 */
     @media (max-width: 800px) {
       .main-container {
         flex-direction: column;
@@ -349,7 +308,6 @@
   </style>
 </head>
 <body class="theme-light">
-  <!-- 顶部工具栏 -->
   <div class="toolbar">
     <div class="toolbar-group">
       <label for="language-select" style="font-size: 13px; margin-right: 4px;">语言:</label>
@@ -392,14 +350,11 @@
     </div>
   </div>
   
-  <!-- 剪贴板提示 -->
   <div id="clipboard-notice" class="clipboard-notice">
     未检测到选中文本。请在下方编辑器中粘贴代码，或点击编辑器区域后按 Ctrl+V 粘贴。
   </div>
   
-  <!-- 主要内容区 -->
   <div class="main-container">
-    <!-- 编辑器面板 -->
     <div class="editor-panel">
       <div class="panel-header">
         <span>代码编辑器</span>
@@ -413,10 +368,8 @@
       </div>
     </div>
     
-    <!-- 分栏拖动器 -->
     <div class="resizer" id="resizer"></div>
     
-    <!-- 预览面板 -->
     <div class="preview-panel">
       <div class="panel-header">
         <span>实时预览</span>
@@ -428,7 +381,6 @@
     </div>
   </div>
   
-  <!-- 状态栏 -->
   <div class="status-bar">
     <div class="status-item">
       <span>行:</span>
@@ -448,15 +400,6 @@
     </div>
   </div>
   
-  <!-- Prism.js 语法高亮 -->
-  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-markup.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-css.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-javascript.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-json.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-markup-templating.min.js"></script>
-  
-  <!-- 主应用脚本 -->
   <script src="preview.js"></script>
 </body>
 </html>
